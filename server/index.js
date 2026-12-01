@@ -1,32 +1,21 @@
+require("node:dns").setServers(["8.8.8.8", "1.1.1.1"]) 
+require("dotenv").config()
 const express = require("express")
 const mongoose = require("mongoose")
 const cors = require("cors")
-
-const app = express()
-app.use(express.json())
-const { MongoClient } = require("mongodb");
 const apiRouter = require("./Routes")
 
-const client = new MongoClient("mongodb+srv://vivek8301banerji_db_user:SP51XXFpKiDZRI4e@learning.vwcvo2i.mongodb.net/");
+const app = express()
+app.use(cors())
+app.use(express.json())
+app.use("/api", apiRouter)
 
-async function connectToMongoDB() {
-    try {
-        await client.connect();
-        console.log("You successfully connected to MongoDB!");
-        return client;
-    } catch (err) {
-        console.dir(err);
-    }
-}
-
-// Call this only when your application terminates
-async function disconnectFromMongoDB() {
-    await client.close();
-}
-
-
-app.use("api",apiRouter)
-app.listen(4000, () => {
-    console.log('server is Live on port 4000')
-})
-
+mongoose
+    .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 })
+    .then(() => {
+        console.log("DB connected successfully")
+        app.listen(4000, () => console.log("server is Live on port 4000"))
+    })
+    .catch((err) => {
+        console.error("MongoDB connection failed:", err.message)
+    })
